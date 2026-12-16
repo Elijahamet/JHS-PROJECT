@@ -25,6 +25,7 @@ import { formatCurrency, formatDate } from '../../utils/formatters';
 
 export const DashboardView: React.FC = () => {
   const {
+    currentSchool,
     students,
     teachers,
     classes,
@@ -39,6 +40,7 @@ export const DashboardView: React.FC = () => {
     setIsAddAdmissionOpen,
     setIsRecordPaymentOpen,
     setIsCreateAnnouncementOpen,
+    setIsTermManagerOpen,
     setCurrentNav,
     setSelectedReceiptPayment,
     setIsReceiptModalOpen,
@@ -152,6 +154,14 @@ export const DashboardView: React.FC = () => {
             onClick={() => setIsRecordPaymentOpen(true)}
           >
             Record Payment
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            icon={Calendar}
+            onClick={() => setIsTermManagerOpen(true)}
+          >
+            {currentSchool.currentTerm} • Change Term
           </Button>
           <Button
             size="sm"
@@ -283,7 +293,7 @@ export const DashboardView: React.FC = () => {
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <div>
               <h3 className="text-sm font-bold text-slate-900">
-                Term 2 Financial Collections
+                {currentSchool.currentTerm} Financial Collections
               </h3>
               <p className="text-xs text-slate-500">
                 Strict separation between Tuition/School Fees & Feeding Programme
@@ -575,7 +585,7 @@ export const DashboardView: React.FC = () => {
               <h3 className="text-sm font-bold text-slate-900">
                 Upcoming Academic Calendar
               </h3>
-              <span className="text-xs text-slate-400">Term 2</span>
+              <span className="text-xs text-slate-400">{currentSchool.currentTerm}</span>
             </div>
 
             <div className="mt-3 space-y-3">

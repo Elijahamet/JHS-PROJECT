@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Building2,
   Shield,
@@ -8,13 +8,14 @@ import {
   Lock,
   Trash2,
   AlertTriangle,
+  Calendar,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { Button } from '../common/Button';
 import { Badge } from '../common/Badge';
 
 export const SettingsView: React.FC = () => {
-  const { currentSchool, currentUser, setCurrentSchool, resetAllDataToCleanSlate } = useApp();
+  const { currentSchool, currentUser, setCurrentSchool, setIsTermManagerOpen, resetAllDataToCleanSlate } = useApp();
 
   const [activeTab, setActiveTab] = useState<'school' | 'roles' | 'security' | 'data'>('school');
   const [isSaved, setIsSaved] = useState(false);
@@ -28,6 +29,18 @@ export const SettingsView: React.FC = () => {
     academicYear: currentSchool.academicYear,
     currentTerm: currentSchool.currentTerm,
   });
+
+  useEffect(() => {
+    setSchoolData({
+      name: currentSchool.name,
+      motto: currentSchool.motto,
+      phone: currentSchool.phone,
+      email: currentSchool.email,
+      address: currentSchool.address,
+      academicYear: currentSchool.academicYear,
+      currentTerm: currentSchool.currentTerm,
+    });
+  }, [currentSchool]);
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
@@ -214,9 +227,20 @@ export const SettingsView: React.FC = () => {
           </div>
 
           <div>
-            <h3 className="text-sm font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100">
-              Academic Calendar & Term Sessions
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4 pb-2 border-b border-slate-100">
+              <h3 className="text-sm font-bold text-slate-900">
+                Academic Calendar & Term Sessions
+              </h3>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                icon={Calendar}
+                onClick={() => setIsTermManagerOpen(true)}
+              >
+                Start New Term Transition...
+              </Button>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-slate-700 font-medium mb-1">
