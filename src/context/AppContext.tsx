@@ -66,6 +66,15 @@ interface AppContextType {
   schools: School[];
   currentSchool: School;
   setCurrentSchool: (school: School) => void;
+  changeAcademicTerm: (options: {
+    term: 'Term 1' | 'Term 2' | 'Term 3';
+    academicYear?: string;
+    resetAttendance?: boolean;
+    resetAssessments?: boolean;
+    resetReportCards?: boolean;
+    applyTermFeeRebilling?: boolean;
+    postAnnouncement?: boolean;
+  }) => void;
   currentNav: string;
   setCurrentNav: (nav: string) => void;
   authScreen: 'landing' | 'authenticated' | 'login' | 'signup' | 'forgot_password' | 'reset_password';
@@ -196,6 +205,8 @@ interface AppContextType {
   setIsReportCardModalOpen: (open: boolean) => void;
   isGlobalSearchOpen: boolean;
   setIsGlobalSearchOpen: (open: boolean) => void;
+  isTermManagerOpen: boolean;
+  setIsTermManagerOpen: (open: boolean) => void;
 
   // Form Drafts (Preserved across sidebar navigation switches)
   studentDraft: StudentFormData;
@@ -234,7 +245,7 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [schools] = useState<School[]>(mockSchoolsList);
+  const [schools, setSchools] = useState<School[]>(mockSchoolsList);
   const [currentSchool, setCurrentSchoolState] = useState<School>(() => {
     try {
       const savedSchool = localStorage.getItem('schoolos_current_school_v9_clean');
@@ -257,6 +268,10 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   const setCurrentSchool = (school: School) => {
     setCurrentSchoolState(school);
+    setSchools((prev) => {
+      const exists = prev.some((s) => s.id === school.id);
+      return exists ? prev.map((s) => (s.id === school.id ? school : s)) : [school, ...prev];
+    });
     try {
       localStorage.setItem('schoolos_current_school_v9_clean', JSON.stringify(school));
       localStorage.setItem('schoolos_registered_school_name_v9_clean', school.name);
@@ -811,6 +826,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [isReceiptModalOpen, setIsReceiptModalOpen] = useState(false);
   const [isReportCardModalOpen, setIsReportCardModalOpen] = useState(false);
   const [isGlobalSearchOpen, setIsGlobalSearchOpen] = useState(false);
+  const [isTermManagerOpen, setIsTermManagerOpen] = useState(false);
 
   // Switch role helper
   const setUserRole = (role: UserRole, customUser?: Partial<User>) => {
@@ -1020,8 +1036,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           name: `${className} School Fees`,
           category: 'School Fees',
           amount: tuitionFee,
-          academicYear: '2024 / 2025',
-          term: 'Term 2',
+          academicYear: currentSchool.academicYear || '2024 / 2025',
+          term: currentSchool.currentTerm || 'Term 2',
           applicableClass: className,
           dueDate: '2025-02-15',
           status: 'Active',
@@ -1047,8 +1063,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           name: `${className} Feeding Fee`,
           category: 'Feeding Fees',
           amount: feedingFee,
-          academicYear: '2024 / 2025',
-          term: 'Term 2',
+          academicYear: currentSchool.academicYear || '2024 / 2025',
+          term: currentSchool.currentTerm || 'Term 2',
           applicableClass: className,
           dueDate: '2025-02-15',
           status: 'Active',
@@ -1074,8 +1090,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           name: `${className} Bus / Transport Fee`,
           category: 'Transport',
           amount: busFee,
-          academicYear: '2024 / 2025',
-          term: 'Term 2',
+          academicYear: currentSchool.academicYear || '2024 / 2025',
+          term: currentSchool.currentTerm || 'Term 2',
           applicableClass: className,
           dueDate: '2025-02-15',
           status: 'Active',
@@ -2022,8 +2038,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           classId: updates.classId || classes[0]?.id || '',
           className: updates.className || classes[0]?.name || '',
           subjectName: updates.subjectName || classes[0]?.subjects[0] || '',
-          academicYear: updates.academicYear || '2024 / 2025',
-          term: updates.term || 'Term 2',
+          academicYear: updates.academicYear || currentSchool.academicYear || '2024 / 2025',
+          term: updates.term || currentSchool.currentTerm || 'Term 2',
           classworkScore: updates.classworkScore || 0,
           homeworkScore: updates.homeworkScore || 0,
           examScore: updates.examScore || 0,
@@ -2182,7 +2198,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       className: finalClassName,
       stage: resolvedStage,
       admissionDate: data.admissionDate || new Date().toISOString().split('T')[0],
-      admissionYear: data.academicYear || '2024 / 2025',
+      admissionYear: data.academicYear || currentSchool.academicYear || '2024 / 2025',
       status: 'Active',
       photoUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=256',
       parentId: resolvedParentId || (existingParent ? existingParent.id : 'par_01'),
@@ -2670,7 +2686,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     const appNotif: SchoolNotification = {
       id: `notif_${Date.now()}`,
       title: `Terminal Report Card Delivered: ${target.studentName}`,
-      message: `The official inspected Term 2 report card for your ward ${target.studentName} is now ready to view and download.`,
+      message: `The official inspected ${currentSchool.currentTerm} report card for your ward ${target.studentName} is now ready to view and download.`,
       type: 'attendance',
       timestamp: 'Just now',
       isRead: false,
@@ -2753,6 +2769,94 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     );
   };
 
+  const changeAcademicTerm: AppContextType['changeAcademicTerm'] = ({
+    term,
+    academicYear,
+    resetAttendance = false,
+    resetAssessments = false,
+    resetReportCards = false,
+    applyTermFeeRebilling = false,
+    postAnnouncement = false,
+  }) => {
+    const nextYear = (academicYear ?? currentSchool.academicYear).trim() || currentSchool.academicYear;
+    const updatedSchool: School = {
+      ...currentSchool,
+      currentTerm: term,
+      academicYear: nextYear,
+    };
+    setCurrentSchool(updatedSchool);
+
+    setFeeStructures((prev) =>
+      prev.map((item) => ({
+        ...item,
+        term,
+        academicYear: nextYear,
+      }))
+    );
+
+    if (resetAttendance) {
+      setAttendance([]);
+    }
+    if (resetAssessments) {
+      setAssessments([]);
+    }
+    if (resetReportCards) {
+      setReportCards([]);
+    }
+
+    if (applyTermFeeRebilling) {
+      setStudents((prev) =>
+        prev.map((student) => {
+          const breakdown = getClassFeeBreakdown(student.className || student.classId);
+          const termTuition = breakdown.tuitionFee || 0;
+          const termFeeding = student.participatesInFeeding ? breakdown.feedingFee || 0 : 0;
+          const termBus = student.busRouteId ? breakdown.busFee || 0 : 0;
+          const addedTuitionAndBus = termTuition + termBus;
+
+          return {
+            ...student,
+            totalBilledSchoolFee: (student.totalBilledSchoolFee || 0) + addedTuitionAndBus,
+            schoolFeeBalance: (student.schoolFeeBalance || 0) + addedTuitionAndBus,
+            feedingFeeBalance: (student.feedingFeeBalance || 0) + termFeeding,
+          };
+        })
+      );
+    }
+
+    if (postAnnouncement) {
+      const todayIso = new Date().toISOString().split('T')[0];
+      setAnnouncements((prev) => [
+        {
+          id: `ann_term_${Date.now()}`,
+          title: `Welcome to ${term} (${nextYear})`,
+          message: `${updatedSchool.name} has officially transitioned to ${term} for the ${nextYear} academic year. Teachers, staff, and parents can now view updated schedules, attendance, and fee ledgers.`,
+          audience: 'Whole School',
+          priority: 'Important',
+          publishDate: todayIso,
+          authorName: currentUser.name || 'School Administration',
+          authorRole: currentUser.role || 'school_admin',
+          status: 'Published',
+        },
+        ...prev,
+      ]);
+    }
+
+    setNotifications((prev) => [
+      {
+        id: `notif_term_${Date.now()}`,
+        title: `Active Term Updated: ${term}`,
+        message: `School calendar switched to ${term} (${nextYear})${
+          applyTermFeeRebilling ? ' with new term fees billed' : ''
+        }.`,
+        type: 'system',
+        timestamp: 'Just now',
+        isRead: false,
+        linkTo: 'settings',
+      },
+      ...prev,
+    ]);
+  };
+
   const resetAllDataToCleanSlate = () => {
     try {
       Object.keys(localStorage).forEach((key) => {
@@ -2785,6 +2889,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     setParentNotifications([]);
     setReportCards([]);
     setCurrentSchoolState(mockCurrentSchool);
+    setSchools([mockCurrentSchool]);
     setCurrentUser(mockUsers[0]);
   };
 
@@ -2797,6 +2902,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         schools,
         currentSchool,
         setCurrentSchool,
+        changeAcademicTerm,
         currentNav,
         setCurrentNav,
         authScreen,
@@ -2899,6 +3005,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         setIsReportCardModalOpen,
         isGlobalSearchOpen,
         setIsGlobalSearchOpen,
+        isTermManagerOpen,
+        setIsTermManagerOpen,
         studentDraft,
         setStudentDraft,
         updateStudentDraft,
