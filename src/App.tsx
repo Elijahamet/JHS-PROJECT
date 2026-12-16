@@ -8,6 +8,7 @@ import { GlobalSearchModal } from './components/layout/GlobalSearchModal';
 // Document Modals
 import { ReceiptModal } from './components/modals/ReceiptModal';
 import { ReportCardModal } from './components/modals/ReportCardModal';
+import { TermSwitcherModal } from './components/modals/TermSwitcherModal';
 
 // Dedicated Full-Page Form Views (Pure State Transitions)
 import { AddStudentView } from './components/modules/AddStudentView';
@@ -322,6 +323,7 @@ export const AppContent: React.FC = () => {
       <ReceiptModal />
       <ReportCardModal />
       <GlobalSearchModal />
+      <TermSwitcherModal />
     </div>
   );
 };
