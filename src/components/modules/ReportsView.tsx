@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   FileText,
   Download,
@@ -17,7 +17,11 @@ export const ReportsView: React.FC = () => {
 
   const [reportType, setReportType] = useState<'attendance' | 'academic' | 'finance' | 'feeding' | 'transport'>('finance');
   const [selectedClass, setSelectedClass] = useState('ALL');
-  const [term, setTerm] = useState('Term 2');
+  const [term, setTerm] = useState(currentSchool.currentTerm);
+
+  useEffect(() => {
+    setTerm(currentSchool.currentTerm);
+  }, [currentSchool.currentTerm]);
 
   // Finance metrics
   const tuitionPayments = payments.filter((p) => p.category === 'School Fees');
@@ -122,7 +126,7 @@ export const ReportsView: React.FC = () => {
             </label>
             <select
               value={term}
-              onChange={(e) => setTerm(e.target.value)}
+              onChange={(e) => setTerm(e.target.value as 'Term 1' | 'Term 2' | 'Term 3')}
               className="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white"
             >
               <option value="Term 1">Term 1 (Sept - Dec)</option>
@@ -171,7 +175,7 @@ export const ReportsView: React.FC = () => {
               {currentSchool?.name || 'Bright Future Academy'} — Official Report Summary
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Type: {reportType.toUpperCase()} • Generated for: {term} (2024/2025)
+              Type: {reportType.toUpperCase()} • Generated for: {term} ({currentSchool.academicYear})
             </p>
           </div>
           <span className="px-2.5 py-1 bg-slate-100 text-slate-700 font-mono font-semibold rounded text-[11px]">
@@ -253,7 +257,7 @@ export const ReportsView: React.FC = () => {
                 School Feeding Kitchen & Vendor Ledger
               </p>
               <p className="text-slate-600 text-xs">
-                Term 2 Feeding Rate: GH₵ 600.00 per term. {feedingSubscribers.length} Active subscribers.
+                {term} Feeding Rate: GH₵ 600.00 per term. {feedingSubscribers.length} Active subscribers.
               </p>
             </div>
             <div className="grid grid-cols-3 gap-4 text-center">
@@ -297,7 +301,7 @@ export const ReportsView: React.FC = () => {
             <p className="font-semibold text-slate-900">Academic Standard Indicators</p>
             <p className="text-xs">
               {totalAsm > 0
-                ? `School-wide pass rate for Term 2 assessments is ${academicPassRate} across ${totalAsm} recorded marks.`
+                ? `School-wide pass rate for ${term} assessments is ${academicPassRate} across ${totalAsm} recorded marks.`
                 : 'No terminal continuous assessment marks recorded yet.'}
             </p>
           </div>

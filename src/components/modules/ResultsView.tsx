@@ -34,6 +34,8 @@ export const ResultsView: React.FC = () => {
     rejectReportInspection,
     bulkApproveReports,
     currentUser,
+    currentSchool,
+    setIsTermManagerOpen,
   } = useApp();
 
   // Top View Mode: 'assessment_marks' vs 'inspection_desk'
@@ -42,8 +44,12 @@ export const ResultsView: React.FC = () => {
   // Assessment Marks state
   const [selectedClassId, setSelectedClassId] = useState(() => classes[0]?.id || '');
   const [selectedSubject, setSelectedSubject] = useState(() => classes[0]?.subjects[0] || '');
-  const [selectedTerm, setSelectedTerm] = useState('Term 2');
+  const [selectedTerm, setSelectedTerm] = useState(currentSchool.currentTerm);
   const [isSaved, setIsSaved] = useState(false);
+
+  useEffect(() => {
+    setSelectedTerm(currentSchool.currentTerm);
+  }, [currentSchool.currentTerm]);
 
   // Inspection Desk State
   const [inspectionFilter, setInspectionFilter] = useState<'all' | 'pending' | 'approved' | 'sent'>('all');
@@ -108,7 +114,7 @@ export const ResultsView: React.FC = () => {
           classId: selectedClass.id,
           className: selectedClass.name,
           subjectName: selectedSubject,
-          academicYear: '2024 / 2025',
+          academicYear: currentSchool.academicYear || '2024 / 2025',
           term: selectedTerm as any,
           classworkScore: 16,
           homeworkScore: 8,
@@ -305,9 +311,20 @@ export const ResultsView: React.FC = () => {
           </button>
         </div>
 
-        <span className="text-[11px] text-slate-500 font-medium px-2 hidden md:inline">
-          Academic Year: <strong>2024 / 2025</strong> • Term: <strong>Term 2</strong>
-        </span>
+        <div className="flex items-center gap-2 px-2">
+          <span className="text-[11px] text-slate-500 font-medium hidden md:inline">
+            Academic Year: <strong>{currentSchool.academicYear}</strong> • Term: <strong>{currentSchool.currentTerm}</strong>
+          </span>
+          {currentUser.role === 'school_admin' && (
+            <button
+              type="button"
+              onClick={() => setIsTermManagerOpen(true)}
+              className="text-[11px] font-bold text-blue-600 hover:text-blue-800 hover:underline cursor-pointer"
+            >
+              Change Term
+            </button>
+          )}
+        </div>
       </div>
 
       {/* ========================================================================= */}
@@ -612,7 +629,7 @@ export const ResultsView: React.FC = () => {
                 </label>
                 <select
                   value={selectedTerm}
-                  onChange={(e) => setSelectedTerm(e.target.value)}
+                  onChange={(e) => setSelectedTerm(e.target.value as 'Term 1' | 'Term 2' | 'Term 3')}
                   className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900 bg-white"
                 >
                   <option value="Term 1">Term 1 (First Term)</option>
@@ -628,7 +645,7 @@ export const ResultsView: React.FC = () => {
                 <input
                   type="text"
                   readOnly
-                  value="2024 / 2025"
+                  value={currentSchool.academicYear}
                   className="w-full px-3 py-2 border border-slate-200 rounded-lg bg-slate-50 text-slate-600"
                 />
               </div>
@@ -802,7 +819,7 @@ export const ResultsView: React.FC = () => {
                     <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-400/30">
                       Official Headmistress Audit
                     </span>
-                    <span className="text-slate-400">• Term 2 Terminal Report</span>
+                    <span className="text-slate-400">• {selectedReportForInspect.term || currentSchool.currentTerm} Terminal Report</span>
                   </div>
                   <h3 className="text-base font-bold text-white mt-0.5">
                     Inspect Report Card: {selectedReportForInspect.studentName} ({selectedReportForInspect.className})

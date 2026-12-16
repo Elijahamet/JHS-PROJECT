@@ -376,6 +376,10 @@ export const ReportCardSheet: React.FC<ReportCardSheetProps> = ({
                 title="Click to edit school name"
               />
             </div>
+            <p className="text-xs font-semibold tracking-wide" style={{ color: '#134B70' }}>
+              {matchingReport?.term || currentSchool?.currentTerm || 'Term 2'} •{' '}
+              {matchingReport?.academicYear || currentSchool?.academicYear || '2024 / 2025'}
+            </p>
           </div>
         </div>
 

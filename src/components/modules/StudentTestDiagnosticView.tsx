@@ -99,7 +99,7 @@ export const StudentTestDiagnosticView: React.FC<StudentTestDiagnosticViewProps>
   defaultSubject = 'Mathematics',
   onBackToMarks,
 }) => {
-  const { classes } = useApp();
+  const { classes, currentSchool } = useApp();
   const availableStudents = studentsList;
 
   // Selection state
@@ -472,7 +472,7 @@ export const StudentTestDiagnosticView: React.FC<StudentTestDiagnosticViewProps>
     }
     setIsSynced(true);
     setToastMessage(
-      `Continuous assessment score (${activeReport.scoredMarks}/${activeReport.totalMarks}) synced directly to ${currentStudent.name}'s Term 2 Gradebook record!`
+      `Continuous assessment score (${activeReport.scoredMarks}/${activeReport.totalMarks}) synced directly to ${currentStudent.name}'s ${currentSchool.currentTerm} Gradebook record!`
     );
     setTimeout(() => setToastMessage(null), 4000);
   };
