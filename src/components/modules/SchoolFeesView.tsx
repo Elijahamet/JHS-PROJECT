@@ -37,6 +37,7 @@ export const SchoolFeesView: React.FC = () => {
     setIsRecordPaymentOpen,
     setSelectedStudentId,
     setCurrentNav,
+    currentSchool,
   } = useApp();
 
   const [searchTerm, setSearchTerm] = useState('');
@@ -124,8 +125,8 @@ export const SchoolFeesView: React.FC = () => {
       name: newFeeName.trim(),
       category: newFeeCategory,
       amount: parsedAmount,
-      academicYear: '2024 / 2025',
-      term: 'Term 2',
+      academicYear: currentSchool.academicYear || '2024 / 2025',
+      term: currentSchool.currentTerm || 'Term 2',
       applicableClass: newFeeApplicableClass,
       dueDate: newFeeDueDate,
       status: 'Active',
@@ -182,7 +183,7 @@ export const SchoolFeesView: React.FC = () => {
         <StatCard
           title="Total Billed"
           value={formatCurrency(totalBilled)}
-          subtitle="Term 2 Expected Revenue"
+          subtitle={`${currentSchool.currentTerm} Expected Revenue`}
           icon={CreditCard}
         />
         <StatCard
@@ -324,7 +325,7 @@ export const SchoolFeesView: React.FC = () => {
         <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
           <div>
             <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-              Term 2 Approved Fee Schedules & Levies
+              {currentSchool.currentTerm} Approved Fee Schedules & Levies
             </h3>
             <p className="text-[11px] text-slate-500">
               Statutory tuition, feeding, exam, and development charges approved by School Administration

@@ -13,6 +13,7 @@ export const RecordPaymentModal: React.FC = () => {
     addPayment,
     setSelectedReceiptPayment,
     setIsReceiptModalOpen,
+    currentSchool,
   } = useApp();
 
   const [selectedStudentId, setSelectedStudentId] = useState(
@@ -198,7 +199,7 @@ export const RecordPaymentModal: React.FC = () => {
             type="text"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="e.g. Term 2 installment deposit paid by father"
+            placeholder={`e.g. ${currentSchool.currentTerm} installment deposit paid by father`}
             className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900"
           />
         </div>

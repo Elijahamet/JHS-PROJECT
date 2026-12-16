@@ -20,6 +20,7 @@ export const FeedingFeesView: React.FC = () => {
     setIsRecordPaymentOpen,
     setSelectedStudentId,
     setCurrentNav,
+    currentSchool,
   } = useApp();
 
   const [searchTerm, setSearchTerm] = useState('');
@@ -109,7 +110,7 @@ export const FeedingFeesView: React.FC = () => {
         <StatCard
           title="Feeding Collected"
           value={formatCurrency(totalFeedingCollected)}
-          subtitle="Term 2 Lunches Paid"
+          subtitle={`${currentSchool.currentTerm} Lunches Paid`}
           icon={Receipt}
         />
         <StatCard

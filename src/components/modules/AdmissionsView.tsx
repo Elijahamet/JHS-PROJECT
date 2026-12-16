@@ -30,6 +30,7 @@ export const AdmissionsView: React.FC = () => {
     enrollAcceptedApplication,
     setSelectedStudentId,
     setCurrentNav,
+    currentSchool,
   } = useApp();
 
   const [selectedStatus, setSelectedStatus] = useState<string>('ALL');
@@ -247,7 +248,7 @@ export const AdmissionsView: React.FC = () => {
                       </td>
                       <td className="py-3 px-3">
                         <span className="font-medium text-slate-700">
-                          {app.termAdmitted || 'Term 2'}
+                          {app.termAdmitted || currentSchool.currentTerm}
                         </span>
                       </td>
                       <td className="py-3 px-4">
@@ -413,7 +414,7 @@ export const AdmissionsView: React.FC = () => {
               </div>
               <div className="text-right">
                 <span className="text-[10px] font-bold uppercase text-indigo-700 block">Term Admitted</span>
-                <span className="font-semibold text-slate-800">{reviewApp.termAdmitted || 'Term 2'}</span>
+                <span className="font-semibold text-slate-800">{reviewApp.termAdmitted || currentSchool.currentTerm}</span>
               </div>
             </div>
 

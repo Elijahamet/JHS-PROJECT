@@ -20,6 +20,7 @@ export const RecordPaymentView: React.FC<RecordPaymentViewProps> = ({ onBack }) 
     setPaymentDraft,
     clearPaymentDraft,
     hasPaymentDraft,
+    currentSchool,
   } = useApp();
 
   const selectedStudentId = paymentDraft.selectedStudentId || students[0]?.id || '';
@@ -294,7 +295,7 @@ export const RecordPaymentView: React.FC<RecordPaymentViewProps> = ({ onBack }) 
                 type="text"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="e.g. Term 2 installment deposit paid by father at school counter"
+                placeholder={`e.g. ${currentSchool.currentTerm} installment deposit paid by father at school counter`}
                 className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-600 text-xs bg-slate-50/50 hover:bg-white"
               />
             </div>

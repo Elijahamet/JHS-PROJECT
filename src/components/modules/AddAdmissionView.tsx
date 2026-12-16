@@ -38,6 +38,7 @@ export const AddAdmissionView: React.FC<AddAdmissionViewProps> = ({ onBack }) =>
     hasAdmissionDraft,
     getClassFeeBreakdown,
     setCurrentNav,
+    currentSchool,
   } = useApp();
 
   const [isCreatingNewClass, setIsCreatingNewClass] = useState(false);
@@ -45,17 +46,22 @@ export const AddAdmissionView: React.FC<AddAdmissionViewProps> = ({ onBack }) =>
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successInfo, setSuccessInfo] = useState<{ studentName: string; className: string; studentId: string } | null>(null);
 
-  // Initialize default class if none selected
+  // Initialize default class and active school term/year when starting a fresh admission
   useEffect(() => {
     setFormError('');
-    if (classes.length > 0 && !formData.applyingForClass) {
-      setFormData((prev) => ({
-        ...prev,
-        applyingForClass: classes[0].name,
-        classId: classes[0].id,
-      }));
-    }
-  }, [classes, formData.applyingForClass, setFormData]);
+    setFormData((prev) => ({
+      ...prev,
+      ...(classes.length > 0 && !prev.applyingForClass
+        ? { applyingForClass: classes[0].name, classId: classes[0].id }
+        : {}),
+      ...(!hasAdmissionDraft
+        ? {
+            termAdmitted: currentSchool.currentTerm,
+            academicYear: currentSchool.academicYear,
+          }
+        : {}),
+    }));
+  }, [classes, hasAdmissionDraft, currentSchool.currentTerm, currentSchool.academicYear, setFormData]);
 
   // Selected Class details
   const selectedClass = classes.find(
