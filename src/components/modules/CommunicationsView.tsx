@@ -47,6 +47,7 @@ export const CommunicationsView: React.FC = () => {
     isOnline,
     isSimulatedOffline,
     toggleSimulatedOffline,
+    currentSchool,
   } = useApp();
 
   const effectiveOnline = isOnline && !isSimulatedOffline;
@@ -59,9 +60,9 @@ export const CommunicationsView: React.FC = () => {
   const [broadcastClass, setBroadcastClass] = useState(classes[0]?.name || '');
   const [broadcastParentId, setBroadcastParentId] = useState(parents[0]?.id || '');
   const [broadcastCategory, setBroadcastCategory] = useState<ParentNotificationRecord['category']>('academic');
-  const [broadcastTitle, setBroadcastTitle] = useState('Term 2 Academic Report Cards Published');
+  const [broadcastTitle, setBroadcastTitle] = useState(`${currentSchool.currentTerm} Academic Report Cards Published`);
   const [broadcastMessage, setBroadcastMessage] = useState(
-    'Dear Parents & Guardians, official terminal academic report cards for Term 2 are now ready. Please log in to your parent dashboard to review subject scores and teacher evaluation.'
+    `Dear Parents & Guardians, official terminal academic report cards for ${currentSchool.currentTerm} are now ready. Please log in to your parent dashboard to review subject scores and teacher evaluation.`
   );
   const [broadcastChannels, setBroadcastChannels] = useState<('in_app' | 'sms' | 'email')[]>(['in_app', 'sms']);
   const [broadcastPriority, setBroadcastPriority] = useState<'Normal' | 'Important' | 'Urgent'>('Important');
@@ -205,9 +206,9 @@ export const CommunicationsView: React.FC = () => {
     setBroadcastCategory(cat);
     switch (cat) {
       case 'academic':
-        setBroadcastTitle('Term 2 Academic Report Cards Published');
+        setBroadcastTitle(`${currentSchool.currentTerm} Academic Report Cards Published`);
         setBroadcastMessage(
-          'Dear Parents & Guardians, official terminal academic report cards for Term 2 are now ready. Please log in to your parent dashboard to review subject scores and teacher evaluation.'
+          `Dear Parents & Guardians, official terminal academic report cards for ${currentSchool.currentTerm} are now ready. Please log in to your parent dashboard to review subject scores and teacher evaluation.`
         );
         setBroadcastPriority('Important');
         break;
@@ -219,9 +220,9 @@ export const CommunicationsView: React.FC = () => {
         setBroadcastPriority('Urgent');
         break;
       case 'pta':
-        setBroadcastTitle('Term 2 General PTA Congress & Speech Day');
+        setBroadcastTitle(`${currentSchool.currentTerm} General PTA Congress & Speech Day`);
         setBroadcastMessage(
-          'All parents and guardians are cordially invited to our Term 2 General PTA Meeting this Friday at 3:00 PM in the School Assembly Hall. Your attendance is vital.'
+          `All parents and guardians are cordially invited to our ${currentSchool.currentTerm} General PTA Meeting this Friday at 3:00 PM in the School Assembly Hall. Your attendance is vital.`
         );
         setBroadcastPriority('Normal');
         break;
@@ -864,7 +865,7 @@ export const CommunicationsView: React.FC = () => {
                   value={broadcastTitle}
                   onChange={(e) => setBroadcastTitle(e.target.value)}
                   className="w-full p-2.5 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-600 bg-slate-50/50"
-                  placeholder="e.g. Term 2 Academic Report Cards Published"
+                  placeholder={`e.g. ${currentSchool.currentTerm} Academic Report Cards Published`}
                 />
               </div>
 

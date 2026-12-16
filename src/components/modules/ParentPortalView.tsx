@@ -41,6 +41,7 @@ export const ParentPortalView: React.FC<ParentPortalProps> = ({ tab = 'overview'
     setSelectedReceiptPayment,
     addPayment,
     getClassFee,
+    currentSchool,
   } = useApp();
 
   const [activeTab, setActiveTab] = useState<'overview' | 'reports' | 'attendance' | 'fees' | 'pay' | 'announcements' | 'chat'>(tab);
@@ -231,7 +232,7 @@ export const ParentPortalView: React.FC<ParentPortalProps> = ({ tab = 'overview'
             <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
               <span className="text-[11px] text-slate-600 font-semibold uppercase tracking-wider">Academic Term</span>
               <p className="text-xs font-bold text-slate-800 mt-1">
-                Term 2 • 2024 / 2025
+                {currentSchool.currentTerm} • {currentSchool.academicYear}
               </p>
             </div>
           </div>
@@ -256,7 +257,7 @@ export const ParentPortalView: React.FC<ParentPortalProps> = ({ tab = 'overview'
 
               <div className="space-y-1.5 text-xs">
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Term 2 Billed:</span>
+                  <span className="text-slate-500">{currentSchool.currentTerm} Billed:</span>
                   <span className="font-semibold text-slate-900">{formatCurrency(childTuitionBilled)}</span>
                 </div>
                 <div className="flex justify-between">
@@ -292,7 +293,7 @@ export const ParentPortalView: React.FC<ParentPortalProps> = ({ tab = 'overview'
 
               <div className="space-y-1.5 text-xs">
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Term 2 Lunch Billed:</span>
+                  <span className="text-slate-500">{currentSchool.currentTerm} Lunch Billed:</span>
                   <span className="font-semibold text-slate-900">{formatCurrency(600)}</span>
                 </div>
                 <div className="flex justify-between">
@@ -516,7 +517,7 @@ export const ParentPortalView: React.FC<ParentPortalProps> = ({ tab = 'overview'
                     </span>
                   </div>
                   <h2 className="text-xl font-bold text-slate-900 mt-0.5">
-                    Terminal Report Card • Term 2 (2024/2025)
+                    Terminal Report Card • {currentSchool.currentTerm} ({currentSchool.academicYear})
                   </h2>
                   <p className="text-xs text-slate-500 mt-0.5">
                     Official Ghanaian Basic & JHS Terminal Assessment for {child.firstName} {child.lastName}.

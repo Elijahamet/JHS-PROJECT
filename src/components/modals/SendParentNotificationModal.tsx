@@ -23,6 +23,7 @@ export const SendParentNotificationModal: React.FC = () => {
     sendParentNotification,
     parents,
     classes,
+    currentSchool,
   } = useApp();
 
   const [targetAudience, setTargetAudience] = useState<'All Parents' | 'Class' | 'Individual'>('All Parents');
@@ -31,9 +32,9 @@ export const SendParentNotificationModal: React.FC = () => {
   const [category, setCategory] = useState<
     'fee_reminder' | 'academic' | 'pta' | 'emergency' | 'general' | 'transport'
   >('academic');
-  const [title, setTitle] = useState('Term 2 Academic Report Cards Published');
+  const [title, setTitle] = useState(`${currentSchool.currentTerm} Academic Report Cards Published`);
   const [message, setMessage] = useState(
-    'Dear Parents & Guardians, official terminal academic report cards for Term 2 are now ready. Please log in to your parent dashboard to review subject scores and teacher evaluation.'
+    `Dear Parents & Guardians, official terminal academic report cards for ${currentSchool.currentTerm} are now ready. Please log in to your parent dashboard to review subject scores and teacher evaluation.`
   );
   const [channels, setChannels] = useState<('in_app' | 'sms' | 'email')[]>(['in_app', 'sms']);
   const [priority, setPriority] = useState<'Normal' | 'Important' | 'Urgent'>('Important');
@@ -56,9 +57,9 @@ export const SendParentNotificationModal: React.FC = () => {
     setCategory(cat);
     switch (cat) {
       case 'academic':
-        setTitle('Term 2 Academic Report Cards Published');
+        setTitle(`${currentSchool.currentTerm} Academic Report Cards Published`);
         setMessage(
-          'Dear Parents & Guardians, official terminal academic report cards for Term 2 are now ready. Please log in to your parent dashboard to review subject scores and teacher evaluation.'
+          `Dear Parents & Guardians, official terminal academic report cards for ${currentSchool.currentTerm} are now ready. Please log in to your parent dashboard to review subject scores and teacher evaluation.`
         );
         setPriority('Important');
         break;
@@ -70,9 +71,9 @@ export const SendParentNotificationModal: React.FC = () => {
         setPriority('Urgent');
         break;
       case 'pta':
-        setTitle('Term 2 General PTA Congress & Speech Day');
+        setTitle(`${currentSchool.currentTerm} General PTA Congress & Speech Day`);
         setMessage(
-          'All parents and guardians are cordially invited to our Term 2 General PTA Meeting this Friday at 3:00 PM in the School Assembly Hall. Your attendance is vital.'
+          `All parents and guardians are cordially invited to our ${currentSchool.currentTerm} General PTA Meeting this Friday at 3:00 PM in the School Assembly Hall. Your attendance is vital.`
         );
         setPriority('Normal');
         break;
@@ -261,7 +262,7 @@ export const SendParentNotificationModal: React.FC = () => {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               className="w-full p-2.5 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-600 bg-slate-50/50"
-              placeholder="e.g. Term 2 Academic Report Cards Published"
+              placeholder={`e.g. ${currentSchool.currentTerm} Academic Report Cards Published`}
             />
           </div>
 

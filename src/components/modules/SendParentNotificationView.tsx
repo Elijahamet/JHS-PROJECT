@@ -24,6 +24,7 @@ export const SendParentNotificationView: React.FC<SendParentNotificationViewProp
     parents,
     classes,
     setIsSendParentNotificationOpen,
+    currentSchool,
   } = useApp();
 
   const [targetAudience, setTargetAudience] = useState<'All Parents' | 'Class' | 'Individual'>('All Parents');
@@ -32,9 +33,9 @@ export const SendParentNotificationView: React.FC<SendParentNotificationViewProp
   const [category, setCategory] = useState<
     'fee_reminder' | 'academic' | 'pta' | 'emergency' | 'general' | 'transport'
   >('academic');
-  const [title, setTitle] = useState('Term 2 Academic Report Cards Published');
+  const [title, setTitle] = useState(`${currentSchool.currentTerm} Academic Report Cards Published`);
   const [message, setMessage] = useState(
-    'Dear Parents & Guardians, official terminal academic report cards for Term 2 are now ready. Please log in to your parent dashboard to review subject scores and teacher evaluation.'
+    `Dear Parents & Guardians, official terminal academic report cards for ${currentSchool.currentTerm} are now ready. Please log in to your parent dashboard to review subject scores and teacher evaluation.`
   );
   const [channels, setChannels] = useState<('in_app' | 'sms' | 'email')[]>(['in_app', 'sms']);
   const [priority, setPriority] = useState<'Normal' | 'Important' | 'Urgent'>('Important');
@@ -55,16 +56,16 @@ export const SendParentNotificationView: React.FC<SendParentNotificationViewProp
     setCategory(cat);
     switch (cat) {
       case 'academic':
-        setTitle('Term 2 Academic Report Cards Published');
+        setTitle(`${currentSchool.currentTerm} Academic Report Cards Published`);
         setMessage(
-          'Dear Parents & Guardians, official terminal academic report cards for Term 2 are now ready. Please log in to your parent dashboard to review subject scores and teacher evaluation.'
+          `Dear Parents & Guardians, official terminal academic report cards for ${currentSchool.currentTerm} are now ready. Please log in to your parent dashboard to review subject scores and teacher evaluation.`
         );
         setPriority('Important');
         break;
       case 'fee_reminder':
-        setTitle('School Fees Balance Reminder - Term 2');
+        setTitle(`School Fees Balance Reminder - ${currentSchool.currentTerm}`);
         setMessage(
-          'Kindly be reminded that school fee balances for Term 2 are due this Friday. Please make payment via Mobile Money on your portal or at the school accounts desk.'
+          `Kindly be reminded that school fee balances for ${currentSchool.currentTerm} are due this Friday. Please make payment via Mobile Money on your portal or at the school accounts desk.`
         );
         setPriority('Important');
         break;
@@ -339,7 +340,7 @@ export const SendParentNotificationView: React.FC<SendParentNotificationViewProp
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Term 2 Examination Time Table"
+              placeholder={`e.g. ${currentSchool.currentTerm} Examination Time Table`}
               className="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 text-xs font-semibold bg-slate-50/50 hover:bg-white"
             />
           </div>

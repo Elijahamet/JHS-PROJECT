@@ -44,6 +44,7 @@ export const StudentProfileView: React.FC<StudentProfileViewProps> = ({
     setIsReportCardModalOpen,
     deleteStudent,
     getClassFee,
+    currentSchool,
   } = useApp();
 
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -450,7 +451,7 @@ export const StudentProfileView: React.FC<StudentProfileViewProps> = ({
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div>
                 <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-                  Term 2 Attendance Summary
+                  {currentSchool.currentTerm} Attendance Summary
                 </h4>
                 <p className="text-slate-500 text-[11px]">
                   Daily roll status recorded by Class Teacher
@@ -485,7 +486,7 @@ export const StudentProfileView: React.FC<StudentProfileViewProps> = ({
                   Continuous Assessment Scores
                 </h4>
                 <p className="text-slate-500 text-[11px]">
-                  Term 2 Academic Performance
+                  {currentSchool.currentTerm} Academic Performance
                 </p>
               </div>
               <Button
@@ -603,7 +604,7 @@ export const StudentProfileView: React.FC<StudentProfileViewProps> = ({
 
             <div className="p-4 bg-amber-50/50 rounded-xl border border-amber-200/60 space-y-2">
               <div className="flex justify-between items-center text-xs">
-                <span className="text-slate-600">Total Feeding Fee Billed (Term 2):</span>
+                <span className="text-slate-600">Total Feeding Fee Billed ({currentSchool.currentTerm}):</span>
                 <span className="font-semibold text-slate-900">
                   {formatCurrency(600)}
                 </span>

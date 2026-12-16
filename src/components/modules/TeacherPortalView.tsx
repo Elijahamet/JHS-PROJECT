@@ -55,6 +55,7 @@ export const TeacherPortalView: React.FC<TeacherPortalProps> = ({ tab = 'cockpit
     submitReportForInspection,
     sendReportToParent,
     bulkSendApprovedReports,
+    currentSchool,
   } = useApp();
 
   const [activeTab, setActiveTab] = useState<'cockpit' | 'classes' | 'attendance' | 'marks' | 'remarks' | 'announcements' | 'chat' | 'test-scanner'>(tab);
@@ -665,7 +666,7 @@ export const TeacherPortalView: React.FC<TeacherPortalProps> = ({ tab = 'cockpit
                 {isSubjectTeacher ? 'Ready' : `${marksRecordedCount} / ${classStudents.length}`}
               </p>
               <p className="text-[11px] text-slate-500 mt-1">
-                {isSubjectTeacher ? 'Continuous assessment gradebook' : 'Pupils marked for Term 2 tests'}
+                {isSubjectTeacher ? 'Continuous assessment gradebook' : `Pupils marked for ${currentSchool.currentTerm} tests`}
               </p>
             </div>
 
@@ -683,7 +684,7 @@ export const TeacherPortalView: React.FC<TeacherPortalProps> = ({ tab = 'cockpit
                 <Clock className="w-4 h-4 text-blue-600" />
                 <h3 className="text-sm font-bold text-slate-900">Today&apos;s Teaching Schedule & Periods</h3>
               </div>
-              <Badge variant="navy">Term 2</Badge>
+              <Badge variant="navy">{currentSchool.currentTerm}</Badge>
             </div>
 
             <div className="space-y-2.5">
@@ -1106,7 +1107,7 @@ export const TeacherPortalView: React.FC<TeacherPortalProps> = ({ tab = 'cockpit
               <span className="text-[11px] font-bold uppercase tracking-wider text-rose-700 block">
                 Continuous Assessment (SBA) & Exam Scoring
               </span>
-              <h2 className="text-xl font-bold text-slate-900">Term 2 Gradebook Entry</h2>
+              <h2 className="text-xl font-bold text-slate-900">{currentSchool.currentTerm} Gradebook Entry</h2>
               <p className="text-xs text-slate-500 mt-0.5">Enter Class Score (30%) and Exam Score (70%). WAEC grades automatically calculate.</p>
             </div>
 
@@ -1367,7 +1368,7 @@ export const TeacherPortalView: React.FC<TeacherPortalProps> = ({ tab = 'cockpit
                       Deliver verified terminal report cards directly to each pupil&apos;s registered parent.
                     </p>
                   </div>
-                  <span className="text-slate-400 font-medium">JHS 2A Academic Term 2</span>
+                  <span className="text-slate-400 font-medium">JHS 2A Academic {currentSchool.currentTerm}</span>
                 </div>
 
                 <div className="overflow-x-auto">
