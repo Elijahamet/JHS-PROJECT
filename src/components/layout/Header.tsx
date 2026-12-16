@@ -6,6 +6,9 @@ import {
   LogOut,
   Calendar,
   MessageSquare,
+  ChevronDown,
+  Check,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 
@@ -19,11 +22,15 @@ export const Header: React.FC = () => {
     setIsGlobalSearchOpen,
     setCurrentNav,
     setAuthScreen,
+    changeAcademicTerm,
+    setIsTermManagerOpen,
   } = useApp();
 
   const [isNotifDropdownOpen, setIsNotifDropdownOpen] = useState(false);
+  const [isTermDropdownOpen, setIsTermDropdownOpen] = useState(false);
 
   const notifRef = useRef<HTMLDivElement>(null);
+  const termRef = useRef<HTMLDivElement>(null);
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
@@ -31,6 +38,9 @@ export const Header: React.FC = () => {
     const handleClickOutside = (event: MouseEvent) => {
       if (notifRef.current && !notifRef.current.contains(event.target as Node)) {
         setIsNotifDropdownOpen(false);
+      }
+      if (termRef.current && !termRef.current.contains(event.target as Node)) {
+        setIsTermDropdownOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -85,13 +95,83 @@ export const Header: React.FC = () => {
 
       {/* Right Controls: School Info, Term Pill, Notifications, User Profile & Log Out */}
       <div className="flex items-center gap-3 sm:gap-4 flex-shrink-0">
-        {/* Term & Academic Year Pill (Hidden on narrow viewports to avoid crowding) */}
-        <div className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100/90 text-slate-700 text-xs font-medium border border-slate-200 shadow-xs">
-          <Calendar className="w-3.5 h-3.5 text-slate-500" />
-          <span>{currentSchool.academicYear}</span>
-          <span className="text-slate-300">•</span>
-          <span className="text-blue-700 font-semibold">{currentSchool.currentTerm}</span>
-        </div>
+        {/* Term & Academic Year Pill (Interactive Switcher for Admin, Read-only for other roles) */}
+        {currentUser.role === 'school_admin' ? (
+          <div className="relative hidden md:block" ref={termRef}>
+            <button
+              type="button"
+              onClick={() => setIsTermDropdownOpen((prev) => !prev)}
+              title="Click to switch active school term or transition to a new term"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100/90 hover:bg-blue-50 text-slate-700 text-xs font-medium border border-slate-200 hover:border-blue-300 shadow-xs transition-colors cursor-pointer"
+            >
+              <Calendar className="w-3.5 h-3.5 text-blue-600" />
+              <span className="hidden lg:inline">{currentSchool.academicYear}</span>
+              <span className="hidden lg:inline text-slate-300">•</span>
+              <span className="text-blue-700 font-bold">{currentSchool.currentTerm}</span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 text-slate-400 transition-transform ${
+                  isTermDropdownOpen ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+
+            {isTermDropdownOpen && (
+              <div className="absolute right-0 mt-2 w-64 bg-white border border-slate-200 rounded-xl shadow-xl p-2 z-50 text-xs space-y-2 animate-fadeIn">
+                <div className="px-2.5 py-1.5 border-b border-slate-100">
+                  <p className="font-bold text-slate-900">Switch Academic Term</p>
+                  <p className="text-[10px] text-slate-500">
+                    Active Session: {currentSchool.academicYear}
+                  </p>
+                </div>
+
+                <div className="space-y-1">
+                  {(['Term 1', 'Term 2', 'Term 3'] as const).map((term) => {
+                    const isActive = currentSchool.currentTerm === term;
+                    return (
+                      <button
+                        key={term}
+                        type="button"
+                        onClick={() => {
+                          changeAcademicTerm({ term });
+                          setIsTermDropdownOpen(false);
+                        }}
+                        className={`w-full px-2.5 py-2 rounded-lg flex items-center justify-between transition-colors cursor-pointer ${
+                          isActive
+                            ? 'bg-blue-50 text-blue-700 font-bold'
+                            : 'text-slate-700 hover:bg-slate-100 font-medium'
+                        }`}
+                      >
+                        <span>{term}</span>
+                        {isActive && <Check className="w-3.5 h-3.5 text-blue-600" />}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="pt-1.5 border-t border-slate-100">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsTermDropdownOpen(false);
+                      setIsTermManagerOpen(true);
+                    }}
+                    className="w-full px-2.5 py-2 rounded-lg bg-[#0B2545] hover:bg-blue-900 text-white font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <SlidersHorizontal className="w-3.5 h-3.5" />
+                    <span>New Term Transition & Year...</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100/90 text-slate-700 text-xs font-medium border border-slate-200 shadow-xs">
+            <Calendar className="w-3.5 h-3.5 text-slate-500" />
+            <span className="hidden lg:inline">{currentSchool.academicYear}</span>
+            <span className="hidden lg:inline text-slate-300">•</span>
+            <span className="text-blue-700 font-semibold">{currentSchool.currentTerm}</span>
+          </div>
+        )}
 
         {/* Registered School Badge (Display Only - No Changing School) */}
         <div
